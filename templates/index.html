@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zoho QOS Platform | Manager Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --bg-color: #0d1117;
+            --card-bg: rgba(22, 27, 34, 0.7);
+            --primary: #58a6ff;
+            --secondary: #3fb950;
+            --accent: #bc8cff;
+            --danger: #f85149;
+            --warning: #d29922;
+            --text-main: #c9d1d9;
+            --text-muted: #8b949e;
+            --border: rgba(240, 246, 252, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        .glass {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+
+        /* Layout */
+        .container {
+            display: grid;
+            grid-template-columns: 260px 1fr;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        aside {
+            padding: 2rem;
+            border-right: 1px solid var(--border);
+            background: rgba(13, 17, 23, 0.8);
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 3rem;
+            background: linear-gradient(45deg, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            color: var(--text-muted);
+            text-decoration: none;
+            border-radius: 8px;
+            transition: all 0.3s;
+            margin-bottom: 8px;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            background: rgba(88, 166, 255, 0.1);
+            color: var(--primary);
+        }
+
+        /* Main Content */
+        main {
+            padding: 2.5rem;
+            overflow-y: auto;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2.5rem;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+        }
+
+        /* Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            padding: 1.5rem;
+        }
+
+        .stat-label {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        .stat-trend {
+            font-size: 0.8rem;
+            margin-top: 0.5rem;
+        }
+
+        .trend-up {
+            color: var(--secondary);
+        }
+
+        .trend-down {
+            color: var(--danger);
+        }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .chart-container {
+            padding: 1.5rem;
+            height: 400px;
+        }
+
+        h3 {
+            margin-bottom: 1.5rem;
+            font-size: 1.1rem;
+            color: var(--text-main);
+        }
+
+        /* Table */
+        .table-container {
+            padding: 1.5rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            text-align: left;
+            padding: 1rem;
+            color: var(--text-muted);
+            font-weight: 400;
+            border-bottom: 1px solid var(--border);
+        }
+
+        td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .badge {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .badge-success {
+            background: rgba(63, 185, 80, 0.1);
+            color: var(--secondary);
+        }
+
+        .badge-warning {
+            background: rgba(210, 153, 34, 0.1);
+            color: var(--warning);
+        }
+
+        .badge-danger {
+            background: rgba(248, 81, 73, 0.1);
+            color: var(--danger);
+        }
+
+        /* Mockup Info */
+        .mock-banner {
+            background: rgba(210, 153, 34, 0.15);
+            border: 1px solid var(--warning);
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: opacity 0.3s;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--primary);
+            color: var(--primary);
+        }
+
+        .btn:hover {
+            opacity: 0.8;
+        }
+
+        @media (max-width: 1200px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <aside>
+            <div class="logo">
+                <span>⚡</span> Zoho QOS
+            </div>
+            <nav>
+                <a href="#" class="nav-link active">Dashboard</a>
+                <a href="#" class="nav-link">Team Health</a>
+                <a href="#" class="nav-link">Engineer Scores</a>
+                <a href="#" class="nav-link">SLA Alerts</a>
+                <a href="#" class="nav-link">Settings</a>
+            </nav>
+        </aside>
+
+        <main>
+            <header>
+                <div>
+                    <h1>Executive Summary</h1>
+                    <p style="color: var(--text-muted)">Real-time performance overview</p>
+                </div>
+                <div class="user-profile">
+                    <span>Admin Manager</span>
+                    <div class="avatar">AM</div>
+                </div>
+            </header>
+
+            <div class="mock-banner">
+                <div>
+                    <strong>🔍 Preview Mode:</strong> This dashboard is showing <strong>Mock Data</strong> so you can
+                    see the interface before configuring the Zoho API.
+                </div>
+                <button class="btn" onclick="window.location.href='/api/zoho/oauth/authorize/'">Connect Zoho
+                    API</button>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card glass">
+                    <div class="stat-label">Total Active Tickets</div>
+                    <div class="stat-value" id="val-tickets">42</div>
+                    <div class="stat-trend trend-up">↑ 12% vs last week</div>
+                </div>
+                <div class="stat-card glass">
+                    <div class="stat-label">SLA Compliance</div>
+                    <div class="stat-value" id="val-sla">94.2%</div>
+                    <div class="stat-trend trend-up">↑ 2.1% improvement</div>
+                </div>
+                <div class="stat-card glass">
+                    <div class="stat-label">Avg Response Time</div>
+                    <div class="stat-value" id="val-response">18m</div>
+                    <div class="stat-trend trend-down">↓ 3m faster</div>
+                </div>
+                <div class="stat-card glass">
+                    <div class="stat-label">Burnout Risk</div>
+                    <div class="stat-value" id="val-burnout">Low</div>
+                    <div class="stat-trend" style="color: var(--text-muted)">Team load stable</div>
+                </div>
+            </div>
+
+            <div class="charts-grid">
+                <div class="chart-container glass">
+                    <h3>Ticket Volume Trends</h3>
+                    <canvas id="mainChart"></canvas>
+                </div>
+                <div class="chart-container glass">
+                    <h3>SLA Breakdown</h3>
+                    <canvas id="pieChart"></canvas>
+                </div>
+            </div>
+
+            <div class="table-container glass">
+                <h3>Top Performing Engineers</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Engineer</th>
+                            <th>Resolved</th>
+                            <th>SLA Status</th>
+                            <th>Current Load</th>
+                            <th>Rating</th>
+                        </tr>
+                    </thead>
+                    <tbody id="engineer-table">
+                        <!-- Loaded via JS -->
+                    </tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Initialize Data
+        const mockData = {
+            tickets: 42,
+            sla: "96.5%",
+            response: "14m",
+            engineers: [
+                { name: "John Doe", resolved: 24, sla: "98%", load: "Low", rating: "4.9/5" },
+                { name: "Sarah Smith", resolved: 31, sla: "95%", load: "Medium", rating: "4.7/5" },
+                { name: "Mike Ross", resolved: 18, sla: "92%", load: "High", rating: "4.5/5" },
+                { name: "Elena Gilbert", resolved: 27, sla: "100%", load: "Low", rating: "5.0/5" }
+            ]
+        };
+
+        // Populate Table
+        const tableBody = document.getElementById('engineer-table');
+        mockData.engineers.forEach(eng => {
+            const row = `<tr>
+                <td style="font-weight:600">${eng.name}</td>
+                <td>${eng.resolved}</td>
+                <td><span class="badge ${eng.sla === '100%' ? 'badge-success' : 'badge-warning'}">${eng.sla}</span></td>
+                <td><span class="badge ${eng.load === 'High' ? 'badge-danger' : 'badge-success'}">${eng.load}</span></td>
+                <td style="color: var(--accent)">${eng.rating}</td>
+            </tr>`;
+            tableBody.innerHTML += row;
+        });
+
+        // Charts
+        const mainCtx = document.getElementById('mainChart').getContext('2d');
+        new Chart(mainCtx, {
+            type: 'line',
+            data: {
+                labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                datasets: [{
+                    label: 'Resolved Tickets',
+                    data: [12, 19, 15, 22, 28, 10, 8],
+                    borderColor: '#58a6ff',
+                    tension: 0.4,
+                    fill: true,
+                    backgroundColor: 'rgba(88, 166, 255, 0.1)'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { grid: { color: 'rgba(255,255,255,0.05)' } },
+                    x: { grid: { display: false } }
+                }
+            }
+        });
+
+        const pieCtx = document.getElementById('pieChart').getContext('2d');
+        new Chart(pieCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Compliant', 'Risk', 'Breached'],
+                datasets: [{
+                    data: [85, 10, 5],
+                    backgroundColor: ['#3fb950', '#d29922', '#f85149'],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'bottom', labels: { color: '#8b949e' } }
+                }
+            }
+        });
+    </script>
+</body>
+
+</html>
